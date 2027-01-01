@@ -1,3 +1,5 @@
+import {cueLevels, stepSeconds} from './cue-levels.js';
+
 // A full 15 minutes of chanting. Each 10-second round starts with a spoken
 // example. The same elapsed clock drives the breath prompt, lotus and sound.
 const lengths = [120, 120, 120, 120, 120, 120, 180];
@@ -34,7 +36,7 @@ export function chantCopy(lang) {
 // slow frames and resumes can never queue a backlog of spoken examples.
 export function cuePlayer(onFailure) {
   const audio = new Audio();
-  let generation = 0;
+  let generation = 0, levels;
   function stop() {
     generation++;
     audio.pause();
@@ -43,12 +45,21 @@ export function cuePlayer(onFailure) {
     stop();
     const token = generation;
     const key = Array.from(glyph, ch => ch.codePointAt(0).toString(16)).join('-');
+    levels = cueLevels[key];
     const src = './audio/slow/' + key + '.wav';
     if (audio.getAttribute('src') !== src) audio.src = src;
     else audio.currentTime = 0;
     audio.play().catch(() => { if (generation === token) onFailure(); });
   }
-  return {play, stop};
+  // Follow the actual playback position, including buffering and cancellation.
+  // No microphone, audio routing or additional media requests are needed.
+  function level() {
+    if (!levels || audio.paused || audio.ended || audio.readyState < 2) return 0;
+    const sample = audio.currentTime / stepSeconds;
+    const i = Math.floor(sample), fraction = sample-i;
+    return ((levels[i] || 0)*(1-fraction) + (levels[i+1] || 0)*fraction)/255;
+  }
+  return {play, stop, level};
 }
 
 // Release promptly even if the user pauses while the browser is still

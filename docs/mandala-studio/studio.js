@@ -5,6 +5,7 @@ import {studioCopy,reflection} from '../studio-copy.js';
 import {copy,sounds,vowels,hint,spanishCue,chakraNames,languageNames} from '../translations.js';
 import {annotationImage,labelRing} from '../mandala.js';
 import {createLight} from './light.js';
+import {createTrails} from './trails.js';
 
 const chakras = [
   {id:'muladhara', name:'Mūlādhāra', title:'Root', petals:4, element:'Earth', tint:'#ffaf9f', halo:'#c53045'},
@@ -21,6 +22,8 @@ const body = document.body;
 const surface = $('surface');
 const viewport = $('viewport');
 const canvas = $('radiance');
+const trailLayer = $('light-trails');
+let trails;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const settings = new URLSearchParams(location.search);
 const preferenceKey = 'chakra-lotus.preferences.v1';
@@ -116,7 +119,7 @@ $('resolution').onchange = () => {
 function renderRotation() {
   const rotation = section === 'create' && !study ? Number($('angle').value) : 0;
   $('degrees').value = number(rotation) + '°';
-  surface.style.rotate = rotation+'deg';
+  surface.style.rotate = trailLayer.style.rotate = rotation+'deg';
 }
 $('angle').oninput = renderRotation;
 function renderSection(title,count,noun) {
@@ -229,6 +232,23 @@ function setReady(ready) {
   $('start').disabled = !ready;
 }
 
+function drawTrails(breath) {
+  if (trails && !trailLayer.hidden) {
+    trails.draw(playhead,breath,session?.chant ? cues.level() : 0,!!session,style==='sculpted');
+  }
+}
+
+function syncTrails() {
+  trailLayer.hidden = true;
+  if (!moving || zoom>100) return;
+  if (trails === undefined) trails = createTrails(trailLayer);
+  if (!trails) return;
+  trails.size(surface.clientWidth);
+  trails.select(active.id);
+  trailLayer.hidden = false;
+  drawTrails(breathAmount());
+}
+
 function installLight(image) {
   canvas.hidden = true;
   if (style !== 'fractal' || zoom > 100 || !moving) return;
@@ -237,11 +257,11 @@ function installLight(image) {
     if (light) {
       light.size(surface.clientWidth);
       light.setPrint(image,active.petals / (active.rings || 1),active.tint);
-      light.draw(playhead, .5);
+      light.draw(playhead, breathAmount());
       canvas.hidden = false;
     }
   } catch (error) {
-    console.warn('Using the still print for this device.', error);
+    console.warn('WebGL unavailable. Using the print with canvas lighting.', error);
     light = null;
   }
 }
@@ -264,6 +284,7 @@ async function displayPrint() {
   const src = printURL(active,style,full);
   const current = $('mandala');
   if (current.dataset.loaded === src) {
+    syncTrails();
     viewport.removeAttribute('data-failed');
     setReady(true);
     return;
@@ -288,14 +309,27 @@ async function displayPrint() {
   if (request !== imageRequest) return;
   image.dataset.loaded = image.getAttribute('src');
   image.id = 'mandala';
+  image.dataset.lotus = active.id;
   image.alt = active.name + ' · ' + chakraNames[lang][active.index];
   image.draggable = false;
   viewport.removeAttribute('data-failed');
-  $('mandala').replaceWith(image);
+  const dissolve = moving && !reduce.matches && !full && current.dataset.lotus &&
+    current.dataset.lotus !== active.id && !session?.paused;
+  surface.querySelector('.outgoing-print')?.remove();
+  current.replaceWith(image);
+  syncTrails();
   installLight(image);
   setReady(true);
-  if (!reduce.matches && !full) {
-    surface.animate([{opacity:.38},{opacity:1}], {duration:460,easing:'ease-out'});
+  if (dissolve) {
+    // Keep a single outgoing print, even when the user changes chakra rapidly.
+    current.removeAttribute('id');
+    current.className = 'outgoing-print';
+    current.alt = '';
+    surface.append(current);
+    const fade = current.animate([{opacity:1},{opacity:0}], {
+      duration:session?.chant ? 1450 : 650, easing:'ease-in-out', fill:'forwards'
+    });
+    fade.onfinish = fade.oncancel = () => current.remove();
   }
   updateMotion();
 }
@@ -621,6 +655,10 @@ viewport.addEventListener('pointermove', event => {
 for(const name of ['lostpointercapture','pointerup','pointercancel']) viewport.addEventListener(name,()=>drag=null);
 
 function refreshSize() {
+  if (trails && !trailLayer.hidden) {
+    trails.size(surface.clientWidth);
+    drawTrails(breathAmount());
+  }
   if (light && !canvas.hidden) {
     light.size(surface.clientWidth);
     light.draw(playhead,breathAmount());
@@ -818,7 +856,8 @@ function animate(now) {
       playhead += Math.min(.08,(now-lastTick)/1000);
       const breath = breathAmount();
       const amplitude = session ? .095 : .034;
-      surface.style.transform = 'scale('+(1+amplitude*(breath-.5))+')';
+      surface.style.transform = trailLayer.style.transform = 'scale('+(1+amplitude*(breath-.5))+')';
+      drawTrails(breath);
       if (light && !canvas.hidden) light.draw(playhead,breath);
       else surface.style.filter = 'brightness('+(.94+breath*.13)+')';
     }
@@ -832,8 +871,17 @@ function updateMotion() {
   icon($('motion'),moving?'pause':'play',moving?labels.stopMotion:labels.playMotion);
   $('motion').disabled = zoom>100;
   if (zoom>100 || !moving) {
-    surface.style.transform = '';
+    surface.style.transform = trailLayer.style.transform = '';
+    trailLayer.hidden = true;
+    surface.querySelector('.outgoing-print')?.remove();
     surface.style.filter = '';
+  }
+  const outgoing = surface.querySelector('.outgoing-print');
+  if (outgoing) {
+    for (const fade of outgoing.getAnimations()) {
+      if (session?.paused || document.hidden) fade.pause();
+      else if (fade.playState === 'paused') fade.play();
+    }
   }
   if (session?.paused || document.hidden) return;
   if ((moving && zoom===100) || session) {
@@ -846,11 +894,13 @@ $('motion').onclick = () => {
   moving = !moving;
   remember({motion:moving});
   installLight($('mandala'));
+  syncTrails();
   updateMotion();
 };
 reduce.addEventListener('change', () => {
   moving = !reduce.matches && readPreferences().motion !== false;
   installLight($('mandala'));
+  syncTrails();
   updateMotion();
 });
 document.addEventListener('visibilitychange', () => {

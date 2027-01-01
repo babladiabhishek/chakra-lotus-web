@@ -6,6 +6,14 @@ Explore seven interactive lotuses, practise Sanskrit sounds, or set a meditation
 
 <a href="https://babladiabhishek.github.io/chakra-lotus-web/"><img src="docs/mandala-studio/fractals/vishuddha-preview.webp" width="360" alt="The blue, sixteen-petalled Throat lotus"></a>
 
+## V17 · Light trails
+
+Each lotus has its own motion. Follow embers at the Root, curling tides at the Sacral, sun rays at the Navel, paired pulses at the Heart, twin filaments at the Throat, crossing arcs at the Brow and rotating starlight at the Crown.
+
+The light follows the breathing cycle and the loudness of the recorded chant cues. Muting the cues leaves the breath animation running. Choose the pause control under the artwork for a still view. The app starts with motion off when your device requests reduced motion. Learn dims the trails, zoom hides them, and PNG exports always use the original artwork.
+
+The animation uses a separate Canvas layer with two small buffers that retain and gradually fade the previous light. It works with and without WebGL. The recorded cues have precomputed volume levels at 40 ms intervals. After changing the source WAVs, run `python3 tools/measure-cues.py` to regenerate those levels.
+
 ## V16 · Seven-chakra chant
 
 Open [My Practice](https://babladiabhishek.github.io/chakra-lotus-web/#practice) and select **Seven-chakra chant**. The 15-minute sequence begins at the Root, regardless of the selected lotus or single-session timer.

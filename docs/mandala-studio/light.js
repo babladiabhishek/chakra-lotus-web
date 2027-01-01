@@ -70,7 +70,8 @@ function shader(gl, type, code) {
 
 export function createLight(canvas) {
   const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false});
-  if (!gl) return canvasFilaments(canvas);
+  // Canvas trails also run on their own, over the original print.
+  if (!gl) return null;
   const program = gl.createProgram();
   gl.attachShader(program, shader(gl, gl.VERTEX_SHADER, vertex));
   gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, fragment));
@@ -108,68 +109,6 @@ export function createLight(canvas) {
       gl.uniform1f(phase,time);
       gl.uniform1f(breath,amount);
       gl.drawArrays(gl.TRIANGLES,0,3);
-    }
-  };
-}
-
-// Software fallback for browsers where WebGL is disabled. Sample just one
-// sector of a branching spiral, then repeat the strokes around the lotus.
-function canvasFilaments(canvas) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  let repeats, tint;
-  const tau = 2*Math.PI;
-  function drawSpray(path, x, y, bearing, length, depth, bend) {
-    const middle = bearing + bend*.42;
-    const finish = bearing + bend;
-    const endX = x + length*Math.cos(finish);
-    const endY = y + length*Math.sin(finish);
-    path.moveTo(x,y);
-    path.quadraticCurveTo(x+.64*length*Math.cos(middle),y+.64*length*Math.sin(middle),endX,endY);
-    if (depth > 0) {
-      drawSpray(path,endX,endY,finish,length*.79,depth-1,bend*1.18);
-      drawSpray(path,endX,endY,finish+.48,length*.55,depth-1,-bend*.65);
-    }
-  }
-  return {
-    setPrint(image, folds, color) {
-      repeats = folds;
-      tint = color;
-    },
-    size(width) {
-      const pixels = Math.min(1320,Math.ceil(width*(devicePixelRatio || 1)));
-      if (pixels > 0 && canvas.width !== pixels) canvas.width = canvas.height = pixels;
-    },
-    draw(time, amount) {
-      const radius = canvas.width/2;
-      ctx.clearRect(0,0,canvas.width,canvas.height);
-      ctx.save();
-      ctx.translate(radius,radius);
-      ctx.scale(radius,radius);
-      ctx.globalCompositeOperation = 'lighter';
-      const glow = ctx.createRadialGradient(0,0,0,0,0,.99);
-      const wave = .14 + amount*.60;
-      glow.addColorStop(0,'#ffe4bba8');
-      glow.addColorStop(.13,tint+'00');
-      glow.addColorStop(wave,tint+'2a');
-      glow.addColorStop(wave+.20,tint+'00');
-      ctx.fillStyle = glow;
-      ctx.fillRect(-1,-1,2,2);
-      const path = new Path2D();
-      const bend = .43+.135*Math.sin(time*.41);
-      drawSpray(path,0,-.75,-1.6,.055,6,bend);
-      drawSpray(path,0,-.31,-1.57,.052,5,.34+.2*amount);
-      ctx.lineWidth = .002;
-      ctx.strokeStyle = tint+'44';
-      for (let i=0; i<repeats; i++) {
-        ctx.rotate(tau/repeats);
-        ctx.stroke(path);
-        ctx.save();
-        ctx.scale(-1,1);
-        ctx.stroke(path);
-        ctx.restore();
-      }
-      ctx.restore();
     }
   };
 }

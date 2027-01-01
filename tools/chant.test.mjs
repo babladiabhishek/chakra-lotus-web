@@ -35,3 +35,32 @@ test('the six spoken seeds have local cues and the Crown retains its silent cent
     assert.ok(text.title && text.path && text.cues && text.crown && text.chant.includes('{sound}'));
   }
 });
+
+test('the light envelope follows the playing cue and falls silent on stop', async t => {
+  const {cuePlayer} = await import(new URL('chant.js',root));
+  const {cueLevels, stepSeconds} = await import(new URL('cue-levels.js',root));
+  let sound;
+  const original = globalThis.Audio;
+  t.after(() => { if (original) globalThis.Audio = original; else delete globalThis.Audio; });
+  globalThis.Audio = class {
+    constructor() { sound=this; this.currentTime=0; this.paused=true; this.readyState=4; }
+    getAttribute(key) { return this[key]; }
+    play() { this.paused=false; return Promise.resolve(); }
+    pause() { this.paused=true; }
+  };
+  const player=cuePlayer(assert.fail);
+  assert.equal(player.level(),0);
+  for (const {seed} of sounds.slice(0,6)) {
+    player.play(seed[0]);
+    const key=sound.src.split('/').at(-1).slice(0,-4);
+    const samples=cueLevels[key];
+    assert.ok(samples.length>10);
+    sound.currentTime=samples.indexOf(255)*stepSeconds;
+    assert.ok(player.level()>.99);
+    sound.readyState=1;
+    assert.equal(player.level(),0);
+    sound.readyState=4;
+    player.stop();
+    assert.equal(player.level(),0);
+  }
+});
