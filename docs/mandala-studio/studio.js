@@ -4,7 +4,7 @@ import {lessonText} from '../pronunciation-copy.js';
 import {studioCopy,reflection} from '../studio-copy.js';
 import {copy,sounds,vowels,hint,spanishCue,chakraNames,languageNames} from '../translations.js';
 import {annotationImage,labelRing} from '../mandala.js';
-import {createLight} from './light.js';
+import {createLight} from './light.js?v=17.1';
 import {createTrails} from './trails.js';
 
 const chakras = [

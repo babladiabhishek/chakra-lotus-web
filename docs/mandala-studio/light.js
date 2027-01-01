@@ -90,10 +90,31 @@ export function createLight(canvas) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
 
+  // Some image-backed textures can arrive with misaligned rows. Stage the
+  // decoded print as tightly packed RGBA once per image, never per frame.
+  let uploaded;
+  function uploadPrint(image) {
+    const staging = document.createElement('canvas');
+    // If the preview failed to load, keep the 4K fallback out of GPU memory.
+    const size = Math.min(image.naturalWidth, 1536);
+    staging.width = staging.height = size;
+    try {
+      const ctx = staging.getContext('2d', {willReadFrequently:true});
+      ctx.drawImage(image, 0, 0, size, size);
+      const {data} = ctx.getImageData(0, 0, size, size);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA,
+        gl.UNSIGNED_BYTE, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+      gl.generateMipmap(gl.TEXTURE_2D);
+      if (gl.getError() !== gl.NO_ERROR) throw new Error('Lotus texture upload failed');
+      uploaded = image;
+    } finally {
+      staging.width = staging.height = 0;
+    }
+  }
+
   return {
     setPrint(image, folds, color) {
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-      gl.generateMipmap(gl.TEXTURE_2D);
+      if (image !== uploaded) uploadPrint(image);
       gl.uniform1f(uniform('foldCount'), folds);
       const components = color.slice(1).match(/../g).map(pair => parseInt(pair,16)/255);
       gl.uniform3fv(uniform('tint'), components);

@@ -1,4 +1,5 @@
 """Verify the petal geometry in exported WebP files with Pillow and NumPy."""
+from argparse import ArgumentParser
 from pathlib import Path
 
 import numpy as np
@@ -40,7 +41,32 @@ def verify(name, count, suffix):
         assert np.all(phase * (-1)**(1+np.arange(rings)) > 3), (path, phase)
 
 
+def verify_throat_render(path):
+    """Check a square #position screenshot, including the animated GPU layer."""
+    with Image.open(path) as source:
+        image = np.asarray(source.convert("RGB"))
+    assert abs(image.shape[0] - image.shape[1]) <= 1, "Capture the #position element only"
+    profile = sample(image, np.linspace(.79, .90, 100)).mean(axis=0)
+    folds = int(np.argmax(abs(np.fft.rfft(profile)[1:])) + 1)
+    assert folds == 16, (path, "expected 16 outer petals", folds)
+    # Exclude the Sanskrit labels and center. A shifted row stride creates
+    # much stronger changes between rows than between columns.
+    h, w = image.shape[:2]
+    y, x = np.ogrid[-1:1:h*1j, -1:1:w*1j]
+    r = np.hypot(x, y)
+    band = (r > .28) & (r < .56)
+    gray = image.mean(axis=2)
+    rows = np.abs(np.diff(gray, axis=0))[band[:-1]].mean()
+    cols = np.abs(np.diff(gray, axis=1))[band[:, :-1]].mean()
+    assert 0 < rows < 2 * cols, (path, "horizontal streaks", rows, cols)
+
+
 if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--throat-render", type=Path, nargs="+", help="Screenshots of the Throat #position element at 100%% zoom")
+    for path in parser.parse_args().throat_render or []:
+        verify_throat_render(path)
+        print(f"{path}: rendered Throat verified")
     for name, count in COUNTS.items():
         for suffix in ("", "-preview"):
             verify(name, count, suffix)
