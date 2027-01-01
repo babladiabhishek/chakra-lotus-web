@@ -71,7 +71,7 @@ body:not([data-mode]) #viewport {isolation:isolate}
 .halo circle:nth-child(1) {opacity:.53}
 .halo circle:nth-child(3) {opacity:.3}
 #jewels {fill:var(--gold);stroke:none;filter:drop-shadow(0 0 6px var(--gold))}
-body[data-mode] .halo,.zoomed .halo,body[data-view=study] .halo {display:none}
+body[data-mode] .halo,.zoomed .halo {display:none}
 body:not([data-mode]) .viewer-tools {
   margin:8px 0 0;gap:2px;padding:0 7px;
   background:#13162987;box-shadow:inset 0 1px 0 #fff1,0 5px 26px #0002;border:1px solid var(--hairline);

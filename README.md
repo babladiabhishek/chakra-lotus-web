@@ -6,6 +6,12 @@ Explore seven interactive lotuses, practise Sanskrit sounds, or set a meditation
 
 <a href="https://babladiabhishek.github.io/chakra-lotus-web/"><img src="docs/mandala-studio/fractals/vishuddha-preview.webp" width="360" alt="The blue, sixteen-petalled Throat lotus"></a>
 
+## V15 · One lotus across views
+
+Choose a lotus and a finish in Explore. Learn lays Sanskrit letters over that same artwork. In Meditate, switch the letters on or off without changing the lotus.
+
+The main petals run from Root to Third Eye in counts of 4, 6, 10, 12, 16 and 2. The Crown has 20 rings of 50 petals. Its 50 letters appear in groups of ten for readability. The arrangement draws on the [Ṣaṭcakranirūpaṇa and its commentary](https://theemeraldtablet.com/books/woodroffe-serpent-power-1924/shatchakranirupana/).
+
 ## Try it
 
 - **Explore** the seven lotuses and bookmark one for later.
@@ -25,6 +31,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
 The HTML, CSS, JavaScript modules and media in `docs/` run directly. GitHub Pages serves that directory from `main`. Keep links relative so the app also works under a project path. The optional scripts in `tools/` generate the artwork. Running the app does not require Blender or Python graphics packages.
+
+To check the rendered petal counts, run `python3 tools/check-lotuses.py` with NumPy and Pillow installed. The test checks the artwork in both preview and full resolution, including all 20 Crown rings.
 
 ## License and recordings
 

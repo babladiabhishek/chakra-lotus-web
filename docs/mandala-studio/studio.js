@@ -6,13 +6,13 @@ import {annotationImage,labelRing} from '../mandala.js';
 import {createLight} from './light.js';
 
 const chakras = [
-  {id:'muladhara', name:'Mūlādhāra', title:'Root', petals:4, element:'Earth', folds:8, tint:'#ffaf9f', halo:'#c53045'},
-  {id:'svadhisthana', name:'Svādhiṣṭhāna', title:'Sacral', petals:6, element:'Water', folds:6, tint:'#ffc192', halo:'#dc5816'},
-  {id:'manipura', name:'Maṇipūra', title:'Solar Plexus', short:'Solar', petals:10, element:'Fire', folds:10, tint:'#ffe698', halo:'#c78c14'},
-  {id:'anahata', name:'Anāhata', title:'Heart', petals:12, element:'Air', folds:12, tint:'#90efca', halo:'#067965'},
-  {id:'vishuddha', name:'Viśuddha', title:'Throat', petals:16, element:'Space', folds:16, tint:'#98deff', halo:'#0759c7'},
-  {id:'ajna', name:'Ājñā', title:'Third Eye', short:'Brow', petals:2, element:'Mind', folds:10, tint:'#b2b5ff', halo:'#4336dc'},
-  {id:'sahasrara', name:'Sahasrāra', title:'Crown', petals:1000, folds:12, tint:'#e4beff', halo:'#7431c0'}
+  {id:'muladhara', name:'Mūlādhāra', title:'Root', petals:4, element:'Earth', tint:'#ffaf9f', halo:'#c53045'},
+  {id:'svadhisthana', name:'Svādhiṣṭhāna', title:'Sacral', petals:6, element:'Water', tint:'#ffc192', halo:'#dc5816'},
+  {id:'manipura', name:'Maṇipūra', title:'Solar Plexus', short:'Solar', petals:10, element:'Fire', tint:'#ffe698', halo:'#c78c14'},
+  {id:'anahata', name:'Anāhata', title:'Heart', petals:12, element:'Air', tint:'#90efca', halo:'#067965'},
+  {id:'vishuddha', name:'Viśuddha', title:'Throat', petals:16, element:'Space', tint:'#98deff', halo:'#0759c7'},
+  {id:'ajna', name:'Ājñā', title:'Third Eye', short:'Brow', petals:2, element:'Mind', tint:'#b2b5ff', halo:'#4336dc'},
+  {id:'sahasrara', name:'Sahasrāra', title:'Crown', petals:1000, rings:20, tint:'#e4beff', halo:'#7431c0'}
 ];
 chakras.forEach((item,index)=>item.index=index);
 const $ = id => document.getElementById(id);
@@ -141,7 +141,7 @@ function renderSection(title,count,noun) {
   $('designer').hidden = section !== 'create';
   $('panel').hidden = section !== 'learn';
   $('invitation').hidden = ['practice','create'].includes(section);
-  $('material').hidden = $('rule').hidden = study || section === 'create';
+  $('material').hidden = $('rule').hidden = section === 'create';
   $('export').hidden = !['create','learn'].includes(section);
   $('switcher').setAttribute('aria-label',labels.title);
   $('finishes').setAttribute('aria-label',t.create);
@@ -170,16 +170,14 @@ function navigate() {
 }
 window.addEventListener('hashchange',navigate);
 for (const finish of ['fractal','sculpted']) {
-  $(finish).onclick = () => {visualStyle=finish;choose(active)};
+  $(finish).onclick = () => {style=finish;choose(active)};
 }
 $('jewels').innerHTML = Array.from({length:12},(_,i) =>
   `<g transform="rotate(${30*i}) translate(0 -486)">${i%3===0?'<path d="M0-15Q2-2 9 0Q2 2 0 15Q-2 2-9 0Q-2-2 0-15Z"/>':'<circle r="3.2"/>'}</g>`).join('');
 
 
-const studyFolds = {muladhara:4,ajna:2,sahasrara:10};
 let active = chakras.find(item => item.id === practice.chakra) || chakras[practice.view === 'fractals' && linkedPractice ? 6 : 4];
-let visualStyle = practice.style === 'sculpted' ? 'sculpted' : 'fractal';
-let style=study?"fractal":visualStyle;
+let style = (practice.style ?? preferences.style) === 'sculpted' ? 'sculpted' : 'fractal';
 let moving = !reduce.matches && preferences.motion !== false;
 let light;
 let playhead = 0;
@@ -207,8 +205,7 @@ function icon(button, symbol, label) {
 
 function printURL(item, collection, full = false) {
   if (collection === 'sculpted') return 'mandala-studio/art/' + item.id + '.webp';
-  const variant=study && studyFolds[item.id]?'-study':'';
-  return 'mandala-studio/fractals/' + item.id + variant + (full ? '.webp' : '-preview.webp');
+  return 'mandala-studio/fractals/' + item.id + (full ? '.webp' : '-preview.webp');
 }
 
 function loadPrint(src) {
@@ -233,7 +230,7 @@ function installLight(image) {
     if (light === undefined) light = createLight(canvas);
     if (light) {
       light.size(surface.clientWidth);
-      light.setPrint(image,study ? studyFolds[active.id] || active.folds : active.folds,active.tint);
+      light.setPrint(image,active.petals / (active.rings || 1),active.tint);
       light.draw(playhead, .5);
       canvas.hidden = false;
     }
@@ -256,11 +253,20 @@ canvas.addEventListener('webglcontextrestored', () => {
 async function displayPrint() {
   const request = ++imageRequest;
   const full = zoom > 100 && style === 'fractal';
+  // Changing the lesson layer never swaps the print or restarts its light.
+  // Incrementing imageRequest above also cancels an older, in-flight choice.
+  const src = printURL(active,style,full);
+  const current = $('mandala');
+  if (current.dataset.loaded === src) {
+    viewport.removeAttribute('data-failed');
+    setReady(true);
+    return;
+  }
   setReady(false);
   surface.style.filter = '';
   let image;
   try {
-    image = await loadPrint(printURL(active,style,full));
+    image = await loadPrint(src);
   } catch {
     if (request !== imageRequest) return;
     try {
@@ -274,6 +280,7 @@ async function displayPrint() {
     }
   }
   if (request !== imageRequest) return;
+  image.dataset.loaded = image.getAttribute('src');
   image.id = 'mandala';
   image.alt = active.name + ' · ' + chakraNames[lang][active.index];
   image.draggable = false;
@@ -427,10 +434,13 @@ function renderControls(){
   body.style.setProperty('--tint',active.tint);
   body.style.setProperty('--halo',active.halo);
   renderSection(chakraTitle,count,noun);
-  $('focus-view').textContent=study?labels.visual:labels.study;
+  const artworkLabel = style === 'sculpted' ? labels.sculpted : labels.visual;
+  $('visual').textContent = artworkLabel;
+  $('focus-view').textContent = study ? artworkLabel : labels.study;
   $('study').setAttribute('aria-pressed',String(study));
   $('visual').setAttribute('aria-pressed',String(!study));
-  $('lotus').toggleAttribute('hidden',!study);
+  $('lotus').setAttribute('aria-hidden',String(!study));
+  $('lotus').toggleAttribute('inert',!study);
   $('material').textContent=style==='fractal'?labels.sculpted:labels.fractal;
   $('vowels').hidden=!throat;
   $('vowels').textContent=bare?labels.syllables:labels.vowels;
@@ -462,7 +472,7 @@ function localize(){
     $(id).setAttribute('aria-label',title);
   }
   document.querySelector('.practice').setAttribute('aria-label',labels.duration);
-  for(const id of ['study','visual','reset','sources'])$(id).textContent=labels[id];
+  for(const id of ['study','reset','sources'])$(id).textContent=labels[id];
   for(const id of ['start','export','all'])$(id).querySelector('span').textContent=id==='export'?labels.save:labels[id];
   for(const option of $('minutes').options)option.textContent=new Intl.NumberFormat(lang,{style:'unit',unit:'minute',unitDisplay:'short'}).format(+option.value);
   $('lengths').replaceChildren(...Array.from(minutesControl.options, option => {
@@ -495,8 +505,7 @@ function localize(){
 function choose(item){
   coach.stop();
   if(item!==active){page=0;selected=-1;active=item}
-  style=study?'fractal':visualStyle;
-  if (!body.dataset.mode) remember({chakra:active.id,view:study?'study':'fractals',style:visualStyle});
+  if (!body.dataset.mode) remember({chakra:active.id,view:study?'study':'fractals',style});
   renderControls();
   setZoom(100,false);
   displayPrint();
@@ -534,7 +543,7 @@ $('study').onclick=()=>changeView(true);
 $('visual').onclick=()=>changeView(false);
 $('focus-view').onclick=()=>changeView(!study);
 $('material').onclick=()=>{
-  visualStyle=visualStyle==='fractal'?'sculpted':'fractal';
+  style=style==='fractal'?'sculpted':'fractal';
   choose(active);
 };
 $('all').onclick=$('guide').onclick=showSounds;

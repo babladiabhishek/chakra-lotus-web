@@ -16,18 +16,15 @@ OUTPUT = Path(__file__).resolve().parents[1] / "docs/mandala-studio/fractals"
 PI = np.pi
 # Main symmetry, primary color, cool secondary, hot rim, orbit parameters
 PATTERNS = {
-    "muladhara": (8, "fa2147", "9200a8", "ff9947", 0.66, 0.83),
+    "muladhara": (4, "fa2147", "9200a8", "ff9947", 0.66, 0.83),
     "svadhisthana": (6, "ff5b18", "d3164b", "ffd05e", 0.71, 0.99),
     "manipura": (10, "fbae16", "e03823", "ffed8a", 0.82, 0.76),
     "anahata": (12, "00e991", "006dbc", "d8ed5e", 0.73, 0.96),
     "vishuddha": (16, "05ceff", "3322e6", "a6ffec", 0.91, 0.71),
-    "ajna": (10, "5658ff", "970ecc", "40eaff", 0.64, 0.99),
-    "sahasrara": (12, "9412fc", "1248ed", "ff649f", 0.84, 0.87)
+    "ajna": (2, "5658ff", "970ecc", "40eaff", 0.64, 0.99),
+    "sahasrara": (50, "9412fc", "1248ed", "ff649f", 0.84, 0.87)
 }
 
-
-for name, folds in [('muladhara',4),('ajna',2),('sahasrara',10)]:
-    PATTERNS[name+'-study']=(folds,*PATTERNS[name][1:])
 
 def rgb(code):
     return (np.array(list(bytes.fromhex(code)), np.float32) / 255)**1.48
@@ -77,6 +74,55 @@ def fronds(u, v, angle):
     return line,band
 
 
+def crown_sector(size):
+    """A half-sector of a 50-fold lotus. Alternate the petal axes by half
+    a turn of the sector on each successive ring, as in the sculpted print.
+    """
+    count = PATTERNS["sahasrara"][0]
+    height = int(size * 1.18)
+    width = int(height * PI / count) + 1
+    r = np.linspace(0, 1.03, height, dtype=np.float32)[:, None]
+    a = np.linspace(0, 1, width, dtype=np.float32)[None, :]
+    violet, indigo = rgb("a132ff"), rgb("4924f2")
+    rose, ivory, gold = rgb("ff54ba"), rgb("ffdeff"), rgb("ffc47f")
+    field = np.zeros((height, width, 3), np.float32)
+    field += (curve((r-.6)/.34)*.27)[:, :, None]*indigo
+    field += (.16*curve((r-.88)/.073)*glow(a,.25))[:, :, None]*violet
+    # A pearl and a fine aureole behind the outer tips.
+    field += (glow(np.hypot(r-.947, a*.052),.003)*2.3)[:, :, None]*gold
+    field += (.45*glow(r-.962,.001))[:, :, None]*rose
+    for ring in reversed(range(20)):
+        # Paint from the outside in, retaining the tip and both shoulders
+        # of every petal. Vary the depth and hue with distance from the core.
+        f = ring / 19
+        tip = .154 + .77*f**1.34
+        length = .047 + .071*f
+        band = slice(*np.searchsorted(r[:,0], [tip-length,tip]))
+        t = (r[band]-tip)/length+1
+        p = a if ring % 2 else 1-a
+        w = 1.14*np.sin(PI*t)**.68*(1.23-.52*t)
+        q = p / np.maximum(w,.003)
+        mask = np.clip((1-q)*32,0,1)
+        wall, fire, star = fold_orbit((t-.6)*4.3+.48*q*q, q*1.34, .76+f*.17, .86, 6)
+        shade = .6+.4*np.cos(f*PI*5)
+        color = violet*(.60+.4*shade)+rose*(.09+.35*shade)
+        face = (.035+.09*wall**1.7+.13*fire+.29*glow(q-.69,.12))[:,:,None]*color
+        face += (.16+glow(q-.46,.12)*.32+.32*fire)[:,:,None]*indigo
+        face += (.15*glow(p,.065)+.9*star+1.2*glow(q-.79,.02))[:,:,None]*rose
+        face += (1.7*glow(np.hypot(p*.45,t-.81),.038)+2.2*star**2)[:,:,None]*gold
+        d = p-w
+        part = field[band]
+        part *= 1-mask[:,:,None]
+        part += face*mask[:,:,None]
+        part += (.7*glow(d,.12))[:,:,None]*violet
+        part += (glow(d,.034)*(.72+.74*shade))[:,:,None]*ivory
+        part += (glow(d,.015)*.56)[:,:,None]*gold
+    field += (.66*curve(r/.125))[:,:,None]*violet
+    field += (glow(r,.056)*2.8+glow(r-.106,.0016))[:,:,None]*rose
+    field += (glow(r,.035)*4.8+glow(r-.094,.0025))[:,:,None]*ivory
+    return field
+
+
 def sector(size, name):
     design = PATTERNS[name]
     count, base, cool, warm, twist, shift = design
@@ -117,7 +163,7 @@ def sector(size, name):
         (.13,.415,1,.985),(.07,.294,0,1.10),(.035,.15,1,1.02)]):
         t = np.clip((r-inner)/(outer-inner),.0001,.9999)
         p = np.abs(a-offset)
-        if name in ('muladhara-study','ajna-study'):
+        if name in ('muladhara','ajna'):
             branches = 3 if count==2 else 2
             if layer==0:
                 p=a*(1.48 if count==2 else 1.12)
@@ -127,10 +173,6 @@ def sector(size, name):
                 p=np.abs((a*branches+1-offset)%2-1)
         if name == "svadhisthana" and layer in (1,3):
             p = np.abs(2*a-1)
-        if name == "muladhara" and layer%2==0:
-            p = a*1.65
-        if name == "ajna":
-            p = np.abs(2*a-1) if layer%2 else a
         if name == "anahata" and layer==2:
             p = np.abs(2*a-1)
         profile = .58+.12*np.cos(shift*21)
@@ -182,7 +224,7 @@ def sector(size, name):
 
 def render(name, size):
     design = PATTERNS[name]
-    wedge = sector(size, name)
+    wedge = crown_sector(size) if name == "sahasrara" else sector(size, name)
     n = design[0]
     half = (size-1)/2
     field = np.zeros((size, size, 3), np.float32)
@@ -201,7 +243,7 @@ def render(name, size):
         for i in range(3):
             blur = Image.fromarray(small[:,:,i]).resize((size,size), Image.Resampling.BILINEAR)
             field[:,:,i] += amount*np.asarray(blur)
-    exposure = 1.03 if name in ("sahasrara", "muladhara", "ajna") else .87
+    exposure = .87
     out = np.empty(field.shape, np.uint8)
     for sy in range(0,size,256):
         y = x[sy:sy+256,None]
@@ -216,7 +258,6 @@ def write_print(name, size, destination):
     image.save(destination/f"{name}.webp", quality=95, method=4)
     image.thumbnail((1536,1536),Image.Resampling.LANCZOS)
     image.save(destination/f"{name}-preview.webp",quality=93)
-    if name.endswith('-study'): return
     image.thumbnail((144,144),Image.Resampling.LANCZOS)
     image.save(destination/f"{name}-icon.webp",quality=92)
     print(name, flush=True)
