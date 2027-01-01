@@ -6,6 +6,24 @@ Explore seven interactive lotuses, practise Sanskrit sounds, or set a meditation
 
 <a href="https://babladiabhishek.github.io/chakra-lotus-web/"><img src="docs/mandala-studio/fractals/vishuddha-preview.webp" width="360" alt="The blue, sixteen-petalled Throat lotus"></a>
 
+## V16 · Seven-chakra chant
+
+Open [My Practice](https://babladiabhishek.github.io/chakra-lotus-web/#practice) and select **Seven-chakra chant**. The 15-minute sequence begins at the Root, regardless of the selected lotus or single-session timer.
+
+| Start | Chakra | Chant |
+| --- | --- | --- |
+| 0:00 | Root | लं · laṃ |
+| 2:00 | Sacral | वं · vaṃ |
+| 4:00 | Navel | रं · raṃ |
+| 6:00 | Heart | यं · yaṃ |
+| 8:00 | Throat | हं · haṃ |
+| 10:00 | Brow | ॐ · oṃ |
+| 12:00 | Crown | Continue Om or sit in silence |
+
+Each ten-second round starts with a short spoken example. Breathe at a comfortable pace and chant during the exhale. Use the speaker button to mute cues for silent practice. The Crown has no seed syllable in Learn. This sequence offers Om there as an optional continuation.
+
+The session pauses when the tab is hidden. Supported browsers keep the display awake while the chant runs. Only a completed session adds 15 minutes to your totals. Run `node --test tools/chant.test.mjs` with Node 22.12 or later to check the timing and recordings.
+
 ## V15 · One lotus across views
 
 Choose a lotus and a finish in Explore. Learn lays Sanskrit letters over that same artwork. In Meditate, switch the letters on or off without changing the lotus.
@@ -18,7 +36,7 @@ The main petals run from Root to Third Eye in counts of 4, 6, 10, 12, 16 and 2. 
 - **Learn** a sound by selecting a petal. Use **Repeat ×3** to practise aloud or **Guide all** to move around the ring. Choose normal or slow playback.
 - **Meditate** for 1 to 20 minutes with artwork or Sanskrit labels.
 - **Create** a square PNG print from a fractal or sculpted lotus.
-- **My Practice** shows your bookmarks and completed sessions on this device.
+- **My Practice** starts the guided chant and shows your bookmarks and completed sessions on this device.
 
 The pronunciation guide uses edited human recordings. A Sanskrit teacher has yet to review the examples. To suggest a correction, [open an issue](https://github.com/babladiabhishek/chakra-lotus-web/issues/new) with the lotus, syllable and speed.
 

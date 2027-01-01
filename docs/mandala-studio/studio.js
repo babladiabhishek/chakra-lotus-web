@@ -1,3 +1,4 @@
+import {chantCopy, chantDuration, chantPosition, cuePlayer, keepChantAwake} from '../chant.js';
 import {makeCoach} from '../pronunciation.js';
 import {lessonText} from '../pronunciation-copy.js';
 import {studioCopy,reflection} from '../studio-copy.js';
@@ -58,6 +59,11 @@ function renderLibrary() {
   const marked = saved.has(active.id);
   icon($('bookmark'),'mark',marked ? t.remove : t.add);
   $('bookmark').setAttribute('aria-pressed',String(marked));
+  const chant = chantCopy(lang);
+  $('chant-heading').textContent = chant.title;
+  $('chant-path').textContent = chant.path + ' · ' + $('minutes').querySelector('[value="15"]').textContent;
+  $('chant-sound').title = chant.cues;
+  $('chant-sound').setAttribute('aria-label',chant.cues);
   $('saved-title').textContent = t.saved;
   $('storage-note').textContent = temporary ? t.temporary : t.local;
   $('totals').innerHTML = [[completed,t.sessions],[totalMinutes,t.minutes]].map(([value,label]) =>
@@ -632,18 +638,30 @@ function setMode(mode) {
   if (mode) body.dataset.mode = mode;
   else delete body.dataset.mode;
   $('close').hidden = mode !== 'expanded';
-  $('focus-view').hidden=!mode;
+  const chanting = !!session?.chant;
+  body.toggleAttribute('data-chant', chanting);
+  $('chant-header').hidden = $('chant-seed').hidden = !chanting;
+  $('focus-view').hidden = !mode || chanting;
   $('session').hidden = mode !== 'meditation';
   $('enlarge').hidden = !!mode;
   if (mode === 'expanded') $('close').focus({preventScroll:true});
   requestAnimationFrame(refreshSize);
 }
 function leave() {
-  const button = session ? $('start') : $('enlarge');
+  const original = session?.chant?.original;
+  const button = original ? $('start-chant') : session ? $('start') : $('enlarge');
+  cues.stop();
+  keepChantAwake(false);
   session = null;
   setMode('');
   const wasStudy = body.dataset.previousView === 'study';
-  if (study !== wasStudy) {study=wasStudy;choose(active)}
+  if (original) {
+    active = original;
+    study = wasStudy;
+    renderControls();
+    setZoom(100,false);
+    displayPrint();
+  } else if (study !== wasStudy) {study=wasStudy;choose(active)}
   else setZoom(100);
   button.focus({preventScroll:true});
   button.scrollIntoView({block:'nearest'});
@@ -670,15 +688,83 @@ function breathAmount() {
   return .5-.5*Math.cos(Math.PI*eased);
 }
 
+const cues = cuePlayer(() => {
+  $('chant-sound').setAttribute('aria-pressed','false');
+  announce(lessonText(lang).error);
+});
+const soundOn = () => $('chant-sound').getAttribute('aria-pressed') === 'true';
+for (const item of chakras) {
+  for (const id of ['chant-preview','chant-track']) {
+    const dot = document.createElement('i');
+    dot.style.setProperty('--gem',item.halo);
+    $(id).append(dot);
+  }
+}
+
+function renderChant(seconds) {
+  const state = session.chant;
+  const {index, remaining, round} = chantPosition(seconds);
+  if (state.index !== index) {
+    state.index = index;
+    active = chakras[index];
+    // The Crown has no seed in Learn. Here Om is an optional continuation
+    // of the Brow chant, without altering the pronunciation library.
+    state.sound = sounds[index].seed ?? sounds[index-1].seed;
+    const [glyph, roman] = state.sound;
+    $('chant-seed').firstElementChild.textContent = glyph;
+    $('chant-seed').lastElementChild.textContent = roman;
+    $('chant-step').textContent = number(index+1)+' / '+number(chakras.length)+' · '+chakraNames[lang][index];
+    $('chant-name').textContent = active.name;
+    Array.from($('chant-track').children).forEach((dot,i) => {
+      dot.classList.toggle('current',i===index);
+      dot.classList.toggle('next',i>index);
+    });
+    renderControls();
+    displayPrint();
+    if (index+1 < chakras.length) {
+      const next = new Image();
+      next.fetchPriority = 'low';
+      next.src = printURL(chakras[index+1],style);
+    }
+  }
+  if (remaining !== state.remaining) {
+    state.remaining = remaining;
+    $('chant-left').textContent = clockText(remaining);
+  }
+  if (!session.paused && seconds < chantDuration && state.round !== round) {
+    state.round = round;
+    if (soundOn() && seconds%10 < 4) cues.play(state.sound[0]);
+  }
+  if (seconds%10 < 4) return labels.inhale;
+  return index === 6 ? state.text.crown : state.text.chant.replace('{sound}',state.sound[1]);
+}
+
+$('chant-sound').onclick = () => {
+  const enabled = !soundOn();
+  $('chant-sound').setAttribute('aria-pressed',String(enabled));
+  remember({chantCues:enabled});
+  if (enabled && session?.chant && !session.paused) cues.play(session.chant.sound[0]);
+  else cues.stop();
+};
+$('chant-sound').setAttribute('aria-pressed',String(preferences.chantCues !== false));
+
+function clockText(seconds) {
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+
 function renderSession() {
   const seconds = elapsed()/1000;
   const remaining = Math.max(0, Math.ceil(session.duration-seconds));
   $('progress').style.width = Math.min(100,100*seconds/session.duration)+'%';
-  const clock = Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+  const clock = clockText(remaining);
   if ($('remaining').textContent !== clock) $('remaining').textContent = clock;
-  let prompt = seconds%10<4 ? labels.inhale : labels.exhale;
+  let prompt = session.chant ? renderChant(seconds) : seconds%10<4 ? labels.inhale : labels.exhale;
   if (!remaining) {
-    if (!session.done) recordSession();
+    if (!session.done) {
+      cues.stop();
+      keepChantAwake(false);
+      recordSession();
+    }
     session.played = session.duration*1000;
     session.done = true;
     session.paused = true;
@@ -691,32 +777,38 @@ function renderSession() {
   if ($('prompt').textContent !== prompt) $('prompt').textContent = prompt;
 }
 
-function start() {
-  const minutes = Number($('minutes').value);
-  session = {started:performance.now(), duration:minutes*60, played:0, paused:false, done:false};
+function start(sequence = false, paused = false) {
+  cues.stop();
+  const chant = sequence ? {original:session?.chant?.original ?? active, text:chantCopy(lang)} : null;
+  const duration = chant ? chantDuration : Number($('minutes').value)*60;
+  session = {started:performance.now(), duration, played:0, paused, done:false, chant};
+  keepChantAwake(!!chant && !paused);
   setZoom(100);
   setMode('meditation');
   $('end').textContent = labels.end;
-  icon($('pause-session'),'pause',labels.pause);
+  icon($('pause-session'),paused?'play':'pause',paused?labels.resume:labels.pause);
   $('pause-session').focus({preventScroll:true});
   renderSession();
   updateMotion();
 }
 
 function pause() {
-  if (session.done) return start();
+  if (session.done) return start(!!session.chant);
+  cues.stop();
   if (!session.paused) session.played = elapsed();
   session.started = performance.now();
   session.paused = !session.paused;
+  keepChantAwake(!!session.chant && !session.paused);
   if (session.paused) icon($('pause-session'),'play',labels.resume);
   else icon($('pause-session'),'pause',labels.pause);
   renderSession();
   updateMotion();
 }
 
-$('start').onclick = start;
+$('start').onclick = () => start();
+$('start-chant').onclick = () => start(true);
 $('end').onclick = leave;
-$('reset').onclick=()=>{start();pause()};
+$('reset').onclick = () => start(!!session.chant,true);
 $('pause-session').onclick = pause;
 function animate(now) {
   if (now-lastTick >= 32) {

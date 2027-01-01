@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#080812">
-  <meta name="application-version" content="15">
+  <meta name="application-version" content="16">
   <title>Chakra Lotus</title>
   <meta name="description" content="Explore seven interactive lotuses, practise Sanskrit pronunciation, meditate with a timer and create your own lotus prints.">
   <meta property="og:type" content="website">
@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="studio-v13.css">
   <link rel="stylesheet" href="pronunciation.css">
+  <link rel="stylesheet" href="chant.css">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -113,12 +114,26 @@
         <label class="adjust"><span id="size-label"></span><select id="resolution" dir="ltr"></select></label>
       </div>
       <div id="journal">
+        <button id="start-chant" aria-labelledby="chant-heading chant-path">
+          <span class="chant-card-copy">
+            <span id="chant-heading"></span>
+            <span id="chant-path"></span>
+            <span class="chant-track" id="chant-preview" aria-hidden="true"></span>
+          </span>
+          <span class="chant-play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+        </button>
         <div id="totals"></div>
         <h2 id="saved-title"></h2>
         <div id="saved"></div>
         <p id="storage-note"></p>
       </div>
     </section>
+    <div id="chant-header" hidden>
+      <div class="chant-track" id="chant-track" aria-hidden="true"></div>
+      <div class="chant-details"><span id="chant-step" aria-live="polite"></span><span aria-hidden="true"> · </span><time id="chant-left" dir="ltr"></time></div>
+      <h2 id="chant-name" dir="ltr"></h2>
+      <button id="chant-sound" class="outline" aria-pressed="true"><svg aria-hidden="true"><use href="#speaker"/></svg></button>
+    </div>
     <section id="stage" aria-label="Mandala viewer">
       <div id="viewport">
         <div class="aura"></div>
@@ -132,6 +147,7 @@
             <img id="mandala" src="mandala-studio/fractals/vishuddha-preview.webp" fetchpriority="high" draggable="false" alt="Viśuddha · blue fractal lotus">
             <canvas id="radiance" hidden aria-hidden="true"></canvas>
           </div>
+          <div id="chant-seed" dir="ltr" hidden><span lang="sa"></span><span></span></div>
           <svg id="lotus" viewBox="0 0 1000 1000" role="group" dir="ltr"></svg>
         </div>
       </div>
