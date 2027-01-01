@@ -1,5 +1,6 @@
-import {chantCopy, chantDuration, chantPosition, cuePlayer, keepChantAwake} from '../chant.js';
-import {makeCoach} from '../pronunciation.js';
+import {chantCopy, chantDuration, chantPosition, cuePlayer, keepChantAwake} from '../chant.js?v=18';
+import {recording} from '../tutor-sounds.js?v=18';
+import {makeCoach} from '../pronunciation.js?v=18';
 import {lessonText} from '../pronunciation-copy.js';
 import {studioCopy,reflection} from '../studio-copy.js';
 import {copy,sounds,vowels,hint,spanishCue,chakraNames,languageNames} from '../translations.js';
@@ -65,6 +66,10 @@ function renderLibrary() {
   const chant = chantCopy(lang);
   $('chant-heading').textContent = chant.title;
   $('chant-path').textContent = chant.path + ' · ' + $('minutes').querySelector('[value="15"]').textContent;
+  const voices = new Set(sounds.filter(item => item.seed).map(item =>
+    recording(item.seed[0], $('voice').value).tutor ? 0 : 1));
+  const names = [...voices].map(i => $('voice').options[i].textContent);
+  $('chant-voice').textContent = chant.cues + ' · ' + names.join(' / ');
   $('chant-sound').title = chant.cues;
   $('chant-sound').setAttribute('aria-label',chant.cues);
   $('saved-title').textContent = t.saved;
@@ -729,7 +734,7 @@ function breathAmount() {
 const cues = cuePlayer(() => {
   $('chant-sound').setAttribute('aria-pressed','false');
   announce(lessonText(lang).error);
-});
+}, () => $('voice').value);
 const soundOn = () => $('chant-sound').getAttribute('aria-pressed') === 'true';
 for (const item of chakras) {
   for (const id of ['chant-preview','chant-track']) {

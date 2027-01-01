@@ -1,10 +1,18 @@
 # Chakra Lotus
 
-[Open Chakra Lotus](https://babladiabhishek.github.io/chakra-lotus-web/) · [Try the Sanskrit vowel lesson](https://babladiabhishek.github.io/chakra-lotus-web/?chakra=vishuddha&view=vowels#learn) · [Report an issue](https://github.com/babladiabhishek/chakra-lotus-web/issues)
+[Open Chakra Lotus](https://chakra-lotus-web.vercel.app/) · [GitHub Pages](https://babladiabhishek.github.io/chakra-lotus-web/) · [Try the Sanskrit vowel lesson](https://babladiabhishek.github.io/chakra-lotus-web/?chakra=vishuddha&view=vowels#learn) · [Report an issue](https://github.com/babladiabhishek/chakra-lotus-web/issues)
 
 Explore seven interactive lotuses, practise Sanskrit sounds, or set a meditation timer. The app runs in your browser without an account. It stores bookmarks, practice totals and preferences in local browser storage. It never requests microphone access.
 
 <a href="https://babladiabhishek.github.io/chakra-lotus-web/"><img src="docs/mandala-studio/fractals/vishuddha-preview.webp" width="360" alt="The blue, sixteen-petalled Throat lotus"></a>
+
+## V18 · Pronunciation and website activity
+
+Learn defaults to the female AI tutor. The voice selector remembers an explicit choice of Original. The tutor covers 91 of the 98 written forms, at normal and slow speeds. The seven exceptions are लं, वं, रं, यं, हं, ॐ and ओं. Learn marks these sounds and the 15-minute chant currently uses the original recordings for all its cues.
+
+The two live sites share an aggregate counter. It stores counts by day in India time for loads, pronunciation clicks, chant starts and all other clicks. A click can be a tap or keyboard activation. Totals exclude automatic playback. Counts are approximate and can include bots or miss blocked and offline requests. There are no unique visitor counts. The app sends small batches without a visitor identifier and respects Do Not Track and Global Privacy Control.
+
+The counter is disabled on localhost. For a fork, change the production origin and allowed GitHub Pages path in `docs/metrics.js` and `api/count.js` before deployment. The server requires a connected private Vercel Blob store. Run `npm ci` and `npm test` for the server and player tests. With authorized access to the production store, run `vercel env run -e production -- node tools/report.mjs` for totals. Keep credentials outside the repository.
 
 ## V17 · Light trails
 
@@ -46,7 +54,7 @@ The main petals run from Root to Third Eye in counts of 4, 6, 10, 12, 16 and 2. 
 - **Create** a square PNG print from a fractal or sculpted lotus.
 - **My Practice** starts the guided chant and shows your bookmarks and completed sessions on this device.
 
-The pronunciation guide uses edited human recordings. A Sanskrit teacher has yet to review the examples. To suggest a correction, [open an issue](https://github.com/babladiabhishek/chakra-lotus-web/issues/new) with the lotus, syllable and speed.
+The guide combines synthesized tutor examples and edited human recordings. A Sanskrit teacher has yet to review the examples. To suggest a correction, [open an issue](https://github.com/babladiabhishek/chakra-lotus-web/issues/new) with the lotus, syllable and speed.
 
 ## Run locally
 
@@ -64,4 +72,5 @@ To check the rendered petal counts, run `python3 tools/check-lotuses.py` with Nu
 
 The source code, documentation and project artwork are available under the [MIT license](LICENSE). Audio is credited separately.
 
+- The default tutor clips in `docs/audio/tutor/` are AI-generated speech made with Sound. The code license does not cover these clips.
 - Ramkumaran released the 49 original Sanskrit recordings into the public domain. The [recording notes](https://babladiabhishek.github.io/chakra-lotus-web/audio/credits.html) link to each source and explain how the 98 examples were assembled.

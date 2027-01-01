@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#080812">
-  <meta name="application-version" content="17">
+  <meta name="application-version" content="18">
   <title>Chakra Lotus</title>
   <meta name="description" content="Explore seven interactive lotuses, practise Sanskrit pronunciation, meditate with a timer and create your own lotus prints.">
   <meta property="og:type" content="website">
@@ -14,10 +14,11 @@
   <link rel="icon" type="image/webp" href="./mandala-studio/fractals/vishuddha-icon.webp">
   <link rel="stylesheet" href="./mandala-studio/studio.css">
   <link rel="preload" as="image" href="./mandala-studio/fractals/vishuddha-preview.webp">
-  <script type="module" src="./mandala-studio/studio.js?v=17.1"></script>
+  <script type="module" src="./mandala-studio/studio.js?v=18"></script>
+  <script type="module" src="./metrics.js?v=18"></script>
 <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="studio-v13.css">
-  <link rel="stylesheet" href="pronunciation.css">
+  <link rel="stylesheet" href="pronunciation.css?v=18">
   <link rel="stylesheet" href="chant.css">
 </head>
 <body>
@@ -78,7 +79,14 @@
         <a href="#learn" id="seed-link" dir="ltr"><span lang="sa"></span><span></span></a>
       </div>
       <div id="panel">
-        <div id="reading"></div>
+        <div id="sound-line">
+          <div id="reading"></div>
+          <label id="voice-choice"><svg aria-hidden="true"><use href="#waves"/></svg>
+            <select id="voice"><option value="tutor">AI tutor</option><option value="original">Original</option></select>
+            <svg aria-hidden="true"><use href="#chevron"/></svg>
+          </label>
+        </div>
+        <small id="voice-fallback" hidden></small>
         <div id="coach">
           <div id="lesson-controls">
             <button id="listen"><svg><use href="#speaker"/></svg><span></span></button>
@@ -114,10 +122,11 @@
         <label class="adjust"><span id="size-label"></span><select id="resolution" dir="ltr"></select></label>
       </div>
       <div id="journal">
-        <button id="start-chant" aria-labelledby="chant-heading chant-path">
+        <button id="start-chant" aria-labelledby="chant-heading chant-path chant-voice">
           <span class="chant-card-copy">
             <span id="chant-heading"></span>
             <span id="chant-path"></span>
+            <small id="chant-voice"></small>
             <span class="chant-track" id="chant-preview" aria-hidden="true"></span>
           </span>
           <span class="chant-play"><svg aria-hidden="true"><use href="#play"/></svg></span>
@@ -126,6 +135,7 @@
         <h2 id="saved-title"></h2>
         <div id="saved"></div>
         <p id="storage-note"></p>
+        <p id="usage-note" lang="en" dir="ltr">This site counts page loads and clicks without visitor IDs. <a href="./audio/credits.html#privacy">Privacy</a></p>
       </div>
     </section>
     <div id="chant-header" hidden>

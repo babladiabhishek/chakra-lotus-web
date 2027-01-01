@@ -1,3 +1,5 @@
+import {recording} from './tutor-sounds.js?v=18';
+import {voiceText} from './voice-copy.js?v=18';
 import {lessonText,tip} from './pronunciation-copy.js';
 
 // Each run owns exactly one playback or one response timer. Invalidate callbacks
@@ -7,6 +9,8 @@ export function makeCoach({getLesson, select, remember, preferences, announce}) 
   const audio = new Audio();
   audio.preload = 'auto';
   let slow = preferences.slow === true;
+  const voice = $('voice');
+  voice.value = preferences.voice === 'original' ? 'original' : 'tutor';
   let run, timer, generation = 0, text, labels, format;
 
   function label(id, name) {
@@ -16,6 +20,7 @@ export function makeCoach({getLesson, select, remember, preferences, announce}) 
 
   function refresh() {
     const {current} = getLesson();
+    $('voice-fallback').hidden = !current || voice.value !== 'tutor' || recording(current[0], voice.value).tutor;
     $('listen').disabled = $('echo').disabled = !current;
     $('speed').textContent = slow ? '0.75×' : '1×';
     $('speed').setAttribute('aria-pressed',String(slow));
@@ -36,13 +41,18 @@ export function makeCoach({getLesson, select, remember, preferences, announce}) 
   }
 
   function localize(lang, common, number) {
+    const [name,tutor,original,fallback,note] = voiceText[lang].split('|');
+    label('voice',name);
+    voice.options[0].textContent = tutor;
+    voice.options[1].textContent = original;
+    $('voice-fallback').textContent = fallback;
     text = lessonText(lang);
     labels = common;
     format = number;
     for (const id of ['listen','echo','journey']) $(id).querySelector('span').textContent = text[id];
     for (const [id,name] of Object.entries({speed:text.speed,'back-sound':text.previous,
       'next-sound':text.next,'stop-guide':text.stop,'lesson-progress':text.journey})) label(id,name);
-    $('audio-note').textContent = text.note;
+    $('audio-note').textContent = note+' '+text.note;
     $('audio-credits').textContent = text.credits;
     refresh();
   }
@@ -71,10 +81,9 @@ export function makeCoach({getLesson, select, remember, preferences, announce}) 
       stop(true);
       announce(text.error);
     };
-    const key = Array.from(letter[0], ch=>ch.codePointAt(0).toString(16)).join('-');
     // The slow recordings preserve the initial consonant and extend voiced
     // portions offline. Always play both sets at the device's native speed.
-    audio.src = (slow ? './audio/slow/' : './audio/') + key + '.wav';
+    audio.src = recording(letter[0], voice.value, slow).src;
     audio.onerror = fail;
     audio.onended = () => {
       if (token !== generation) return;
@@ -124,6 +133,11 @@ export function makeCoach({getLesson, select, remember, preferences, announce}) 
     refresh();
   }
 
+  voice.onchange = () => {
+    stop();
+    remember({voice:voice.value});
+    play(getLesson().current);
+  };
   $('listen').onclick = () => play(getLesson().current);
   $('echo').onclick = () => start($('echo'),Array(3).fill(getLesson().index));
   $('journey').onclick = () => {

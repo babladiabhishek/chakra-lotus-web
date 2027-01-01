@@ -1,0 +1,9 @@
+{
+  "name": "chakra-lotus-web",
+  "version": "18.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "24.x"},
+  "dependencies": {"@vercel/blob": "3.0.1"},
+  "scripts": {"test": "node --test tools/*.test.mjs"}
+}

@@ -1,4 +1,5 @@
-import {cueLevels, stepSeconds} from './cue-levels.js';
+import {cueLevels, stepSeconds} from './cue-levels.js?v=18';
+import {recording} from './tutor-sounds.js?v=18';
 
 // A full 15 minutes of chanting. Each 10-second round starts with a spoken
 // example. The same elapsed clock drives the breath prompt, lotus and sound.
@@ -34,7 +35,7 @@ export function chantCopy(lang) {
 
 // Reuse one media element, started by the user's tap. No separate timers:
 // slow frames and resumes can never queue a backlog of spoken examples.
-export function cuePlayer(onFailure) {
+export function cuePlayer(onFailure, voice = () => 'tutor') {
   const audio = new Audio();
   let generation = 0, levels;
   function stop() {
@@ -44,9 +45,8 @@ export function cuePlayer(onFailure) {
   function play(glyph) {
     stop();
     const token = generation;
-    const key = Array.from(glyph, ch => ch.codePointAt(0).toString(16)).join('-');
-    levels = cueLevels[key];
-    const src = './audio/slow/' + key + '.wav';
+    const {key, src, tutor} = recording(glyph, voice(), true);
+    levels = cueLevels[tutor ? 'tutor/' + key : key];
     if (audio.getAttribute('src') !== src) audio.src = src;
     else audio.currentTime = 0;
     audio.play().catch(() => { if (generation === token) onFailure(); });

@@ -64,3 +64,19 @@ test('the light envelope follows the playing cue and falls silent on stop', asyn
     assert.equal(player.level(),0);
   }
 });
+
+test('both players resolve every written form to a real file at each speed', async () => {
+  const {tutorSounds, recording} = await import(new URL('tutor-sounds.js',root));
+  const {vowels} = await import(new URL('translations.js',root));
+  const forms = new Set([...sounds.flatMap(s => [s.seed,...s.petals]),...vowels].filter(Boolean).map(s => s[0]));
+  assert.equal(forms.size,98);
+  assert.deepEqual([...forms].filter(g => !tutorSounds.has(g)).sort(), ['लं','वं','रं','यं','हं','ॐ','ओं'].sort());
+  for (const glyph of forms) {
+    for (const voice of ['original','tutor']) for (const slow of [false,true]) {
+      const {src,tutor} = recording(glyph,voice,slow);
+      assert.equal(tutor,voice==='tutor' && tutorSounds.has(glyph));
+      assert.ok(statSync(new URL(src,root)).size>44);
+    }
+    assert.equal(recording(glyph).tutor,tutorSounds.has(glyph));
+  }
+});
