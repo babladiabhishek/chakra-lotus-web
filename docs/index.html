@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080812">
+  <title>Chakra Lotus</title>
+  <meta name="description" content="Explore seven interactive lotuses, practise Sanskrit pronunciation, meditate with a timer and create your own lotus prints.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chakra Lotus">
+  <meta property="og:description" content="Select a petal to hear a Sanskrit sound, or follow a guided practice with seven interactive lotuses.">
+  <meta property="og:image" content="https://babladiabhishek.github.io/chakra-lotus-web/mandala-studio/fractals/vishuddha-preview.webp">
+  <link rel="icon" type="image/webp" href="./mandala-studio/fractals/vishuddha-icon.webp">
+  <link rel="stylesheet" href="./mandala-studio/studio.css">
+  <link rel="preload" as="image" href="./mandala-studio/fractals/vishuddha-preview.webp">
+  <script type="module" src="./mandala-studio/studio.js"></script>
+<link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="studio-v13.css">
+  <link rel="stylesheet" href="pronunciation.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.87a1.4 1.4 0 0 1 2.13-1.19l12 7.13a1.38 1.38 0 0 1 0 2.38l-12 7.13A1.4 1.4 0 0 1 6 19.13z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.3" d="M8 5.5v13m8-13v13"/></symbol>
+    <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.8 2.2"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="x-icon" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 1Q13.2 10.8 23 12 13.2 13.2 12 23 10.8 13.2 1 12 10.8 10.8 12 1Z"/></symbol>
+    <symbol id="mark" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18l-7-5-7 5Z"/></symbol>
+    <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></symbol>
+    <symbol id="flower" viewBox="0 0 24 24"><path d="M12 20Q3 13 12 3q9 10 0 17Zm0 0Q3 21 2 9q8 1 10 11Zm0 0q9 1 10-11-8 1-10 11Z"/></symbol>
+    <symbol id="brush" viewBox="0 0 24 24"><path d="M9 14 18 3q3-2 3 1l-9 13ZM9 14c-6-1-3 5-7 6 6 2 10-1 10-3"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></symbol>
+    <symbol id="orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="3" transform="rotate(-35 12 12)"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="repeat" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.7 6M4 5v6h6"/></symbol>
+    <symbol id="waves" viewBox="0 0 24 24"><path d="M3 10v4m4.5-9v14M12 3v18m4.5-14v10M21 9v6"/></symbol>
+    <symbol id="skip" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7Zm14 0v14"/></symbol>
+    <symbol id="square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <header>
+    <div class="wordmark">
+      <svg class="lotus" viewBox="0 0 54 44" aria-hidden="true">
+        <path d="M27 38C15 27 16 15 27 2c11 13 12 25 0 36Z"/>
+        <path d="M27 38Q9 35 8 10q19 7 19 28Q27 17 46 10 45 35 27 38Z"/>
+        <path d="M27 38Q7 42 1 22q17-1 26 16 9-17 26-16-6 20-26 16Z"/>
+      </svg>
+      Chakra Lotus
+    </div>
+    <nav id="destinations" aria-label="Chakra Lotus">
+      <a href="#explore"><svg><use href="#compass"/></svg><span>Explore</span></a>
+      <a href="#learn"><svg><use href="#book"/></svg><span>Learn</span></a>
+      <a href="#meditate"><svg><use href="#flower"/></svg><span>Meditate</span></a>
+      <a href="#create"><svg><use href="#brush"/></svg><span>Create</span></a>
+      <a href="#practice"><svg><use href="#person"/></svg><span>My Practice</span></a>
+    </nav>
+    <div class="actions">
+      <label class="language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.4" ry="9.4"/><path d="M3 9h18M3 15h18"/></svg><select id="language"></select><svg><use href="#chevron"/></svg></label>
+      <button id="guide" class="guide"><svg><use href="#book"/></svg></button>
+      <button id="bookmark" class="outline"><svg><use href="#mark"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-live="polite">
+      <div class="eyebrow"><svg><use href="#star"/></svg><span id="chakra-label">Throat chakra</span></div>
+      <h1 id="name">Viśuddha</h1>
+      <p id="invitation"></p>
+      <div id="facts">
+        <span><svg><use href="#flower"/></svg><span id="petal-count"></span></span>
+        <span><svg><use href="#orbit"/></svg><span id="element"></span></span>
+        <a href="#learn" id="seed-link" dir="ltr"><span lang="sa"></span><span></span></a>
+      </div>
+      <div id="panel">
+        <div id="reading"></div>
+        <div id="coach">
+          <div id="lesson-controls">
+            <button id="listen"><svg><use href="#speaker"/></svg><span></span></button>
+            <button id="echo"><svg><use href="#repeat"/></svg><span></span></button>
+            <button id="journey"><svg><use href="#waves"/></svg><span></span></button>
+            <button id="speed" aria-pressed="false" dir="ltr">1×</button>
+          </div>
+          <div id="lesson-active" hidden>
+            <div id="lesson-step"><strong id="cue"></strong><span id="counter" dir="ltr"></span></div>
+            <div id="lesson-transport" dir="ltr">
+              <button id="back-sound"><svg><use href="#skip"/></svg></button>
+              <button id="hold"><svg><use href="#pause"/></svg></button>
+              <button id="next-sound"><svg><use href="#skip"/></svg></button>
+              <button id="stop-guide"><svg><use href="#square"/></svg></button>
+            </div>
+            <progress id="lesson-progress" value="0" max="1"></progress>
+          </div>
+        </div>
+        <p id="lesson-tip" hidden></p>
+        <div class="study-tools"><button id="vowels"></button><button id="all"><svg><use href="#book"/></svg><span></span></button></div>
+        <div id="pages" dir="ltr"></div>
+      </div>
+      <div id="timer-setup">
+        <div id="duration-title" class="caption"></div>
+        <div id="lengths" role="group" aria-labelledby="duration-title"></div>
+        <div id="switcher" class="styles" role="group">
+          <button id="visual"></button><button id="study"></button>
+        </div>
+      </div>
+      <div id="designer">
+        <div id="finishes" class="styles" role="group"><button id="fractal"></button><button id="sculpted"></button></div>
+        <label class="adjust"><span id="angle-label"></span><input type="range" min="0" max="360" value="0" id="angle" dir="ltr"><output for="angle" id="degrees">0°</output></label>
+        <label class="adjust"><span id="size-label"></span><select id="resolution" dir="ltr"></select></label>
+      </div>
+      <div id="journal">
+        <div id="totals"></div>
+        <h2 id="saved-title"></h2>
+        <div id="saved"></div>
+        <p id="storage-note"></p>
+      </div>
+    </section>
+    <section id="stage" aria-label="Mandala viewer">
+      <div id="viewport">
+        <div class="aura"></div>
+        <div id="position">
+          <svg class="halo" viewBox="-510 -510 1020 1020" aria-hidden="true">
+            <circle r="486"/><circle r="470" stroke-dasharray="1 8"/><circle r="449"/>
+            <path d="M-486 0h-22M486 0h22M0-486v-22M0 486v22"/>
+            <g id="jewels"></g>
+          </svg>
+          <div id="surface">
+            <img id="mandala" src="mandala-studio/fractals/vishuddha-preview.webp" fetchpriority="high" draggable="false" alt="Viśuddha · blue fractal lotus">
+            <canvas id="radiance" hidden aria-hidden="true"></canvas>
+          </div>
+          <svg id="lotus" viewBox="0 0 1000 1000" role="group" dir="ltr"></svg>
+        </div>
+      </div>
+      <div class="viewer-tools">
+        <button id="material" hidden></button><span id="rule" class="separator" hidden></span>
+        <button id="motion" title="Pause motion" aria-label="Pause motion"><svg><use href="#pause"/></svg></button>
+        <span class="separator"></span>
+        <button id="smaller" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button>
+        <button id="scale" aria-label="Reset zoom" title="Reset zoom">100%</button>
+        <button id="larger" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button>
+        <span class="separator"></span>
+        <button id="enlarge" aria-label="Expand artwork" title="Expand artwork"><svg><use href="#expand"/></svg></button>
+      </div>
+    </section>
+    <section class="practice" aria-label="Meditation settings">
+
+      <div class="begin">
+        <button class="primary" id="start"><svg><use href="#play"/></svg><span>Begin meditation</span></button>
+        <label class="duration outline">
+          <svg><use href="#timer"/></svg>
+          <select id="minutes" aria-label="Meditation duration">
+            <option value="1">1 min</option>
+            <option value="3">3 min</option>
+            <option value="5">5 min</option>
+            <option value="10">10 min</option>
+            <option value="15">15 min</option>
+            <option value="20">20 min</option>
+          </select>
+          <svg><use href="#chevron"/></svg>
+        </label>
+      </div>
+      <button id="export" class="primary"><svg><use href="#download"/></svg><span>Save PNG</span></button>
+    </section>
+    <nav id="controls" aria-label="Choose a chakra"></nav>
+    <section id="session" aria-label="Guided meditation" hidden>
+      <div id="chant" dir="ltr"></div><h2 id="prompt" aria-live="polite"></h2>
+      <div class="timeline"><div id="progress"></div></div>
+      <div class="session-actions"><button id="reset"></button>
+        <button id="pause-session" aria-label="Pause meditation"><svg><use href="#pause"/></svg></button>
+        <output id="remaining" aria-live="off">1:00</output>
+        <button id="end">End</button>
+      </div>
+    </section>
+    <button id="focus-view" class="outline" hidden></button>
+    <button id="close" class="outline" hidden aria-label="Exit expanded view"><svg><use href="#x-icon"/></svg></button>
+  </main>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="dialog-title"><h2 id="sheet-title"></h2><button id="dismiss"><svg><use href="#x-icon"/></svg></button></div>
+    <div class="scroll">
+      <p id="description"></p><div id="tray" dir="ltr"></div>
+      <button id="chart"></button><p id="key"></p>
+      <details><summary id="guideTitle"></summary><div id="guideText"></div></details>
+      <p id="audio-note"></p>
+      <footer><span id="sources"></span> <a href="https://theemeraldtablet.com/books/woodroffe-serpent-power-1924/shatchakranirupana/" target="_blank" rel="noopener">Ṣaṭcakranirūpaṇa</a> · <a href="https://www.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc1144877.html" target="_blank" rel="noopener">Sahasrāra</a> · <a href="audio/credits.html" target="_blank" rel="noopener" id="audio-credits"></a></footer>
+    </div>
+  </dialog>
+  <p role="status" id="status"></p>
+</body>
+</html>

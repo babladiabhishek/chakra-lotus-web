@@ -1,0 +1,137 @@
+/* Shared controls and interactive Sanskrit layer */
+.language { position:relative; height:44px; color:#dddbe9; direction:ltr }
+.language svg { position:absolute; left:0 }
+.language svg:last-child { left:auto; right:0; width:15px }
+.language select { width:110px; padding:0 17px 0 28px }
+.language:focus-within { outline:2px solid var(--tint); border-radius:16px }
+.actions { gap:clamp(14px,1.6vw,28px) }
+.guide { min-width:32px }
+body[data-view=study] #position { mix-blend-mode:normal }
+body[data-view=study] #surface {
+ mask-image: radial-gradient(closest-side,#000 87%,transparent 100%);
+ -webkit-mask-image: radial-gradient(closest-side,#000 87%,transparent 100%);
+}
+#lotus { position:absolute; inset:0; width:100%; height:100%; stroke:none; direction:ltr; overflow:visible }
+#lotus g[role=button] { cursor:pointer; pointer-events:auto; touch-action:manipulation; outline:none }
+#lotus .spark {transition:opacity .3s}
+#lotus g:is(:hover,:focus-visible,[aria-pressed=true]):not([data-petal="-1"]) .spark {opacity:1}
+#lotus g:focus-visible {outline:2px solid #ffeda4;outline-offset:3px}
+@keyframes fadeCue {from{opacity:1} to{opacity:0}}
+#chant {animation:fadeCue 1.6s 2.5s both}
+@media(prefers-reduced-motion:reduce){#chant{animation:none;opacity:1}}
+#viewport.zoomed #lotus g {touch-action:none}
+body[data-view=study] h1 {margin-block:10px 12px}
+body[data-view=study] .intro {padding-top:14px}
+body[data-view=study] #controls {margin-block:clamp(21px,3.3vh,38px) clamp(22px,3.6vh,45px)}
+#panel {margin-top:20px}
+#reading {display:flex;align-items:center;gap:17px;min-height:66px}
+.selected-sound {font:400 clamp(28px,2.65vw,48px)/1.24 Georgia,serif;color:var(--tint);white-space:nowrap}
+.selected-sound span {font-family:system-ui,sans-serif;color:#fff9e6}
+.detail {border-inline-start:1px solid #ffffff38;padding-inline-start:17px;text-align:start}
+.ordinal {font-size:.875rem;color:#bcbacd}
+.study-tools,#pages {display:flex;align-items:center;gap:14px;margin-top:12px}
+.study-tools button,#pages button,#chart {
+ border-radius:40px;border:1px solid #ffffff38;color:var(--tint);background:#1919298a;
+ padding:6px 16px;font-size:.92rem;min-height:40px
+}
+.study-tools button:is(:hover,[aria-pressed=true]),#pages button[aria-pressed=true],#chart:hover {
+ border-color:var(--tint);background:color-mix(in srgb,var(--halo) 20%,transparent)
+}
+#all {color:#e0dce9;gap:7px}
+#all svg {width:16px}
+#pages {gap:6px;flex-wrap:wrap}
+#pages button {font-size:.82rem;padding-inline:10px;min-height:36px}
+#material {width:auto;padding:0 12px;font-size:.88rem}
+#chant {font-size:1.12rem;margin-bottom:5px;font-weight:500;color:var(--tint)}
+.session-actions {gap:clamp(8px,3vw,20px)}
+#reset,#end {font-size:.92rem;padding-inline:9px}
+#sheet {
+ color:var(--paper);background:linear-gradient(155deg,#232133,#10101d 68%);
+ border:1px solid #ffffff29;box-shadow:0 24px 92px #0009;border-radius:26px;
+ max-width:none;max-height:none;width:min(680px,94vw);padding:0
+}
+#sheet::backdrop {background:#030212af;backdrop-filter:blur(13px)}
+body:has(dialog[open]) {overflow:hidden}
+.dialog-title {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px 16px 28px;border-bottom:1px solid #ffffff1f}
+.dialog-title h2 {font-size:clamp(1.36rem,3vw,2rem)}
+#dismiss {height:42px;width:42px;border-radius:50%;flex:none;background:#ffffff0d}
+.scroll {overflow:auto;max-height:calc(88dvh - 95px);padding:0 28px 26px}
+.scroll p {color:#cecadd;line-height:1.6}
+#tray {display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+#tray button {color:#faf3ff;border:1px solid #ffffff21;border-radius:14px;background:#ffffff06;min-height:52px;gap:8px;padding:3px 6px;font-size:1rem}
+#tray button:is(:hover,[aria-pressed=true]) {background:#ffffff12;border-color:var(--tint)}
+#tray [lang=sa] {font-size:1.3rem}
+#tray [lang=es] {font-size:.92rem;color:var(--tint)}
+#chart {margin-top:20px}
+details {padding-block:14px;border-block:1px solid #ffffff23}
+summary {cursor:pointer;font-weight:500}
+footer {padding-top:18px;display:flex;flex-wrap:wrap;column-gap:16px;font-size:.88rem}
+footer a {color:var(--tint);text-decoration:underline;text-underline-offset:4px}
+#controls button span:last-child {overflow-wrap:anywhere;min-width:0;line-height:1.25}
+#controls button {grid-template-columns:minmax(0,1fr);align-content:start}
+[dir=rtl] .eyebrow,[lang=hi] .eyebrow,[lang=bn] .eyebrow {letter-spacing:normal}
+[dir=rtl] :is(.duration,.viewer-tools,.wordmark) {direction:ltr}
+[dir=rtl] h1 {margin-inline-start:auto}
+#focus-view {position:absolute;top:max(16px,env(safe-area-inset-top));left:var(--side);background:#101122ad;z-index:3;font-size:.9rem;padding-inline:14px}
+body[data-mode] #stage {padding-top:54px}
+body[data-mode=meditation] #position {width:min(96vw,calc(100dvh - 238px))}
+body[data-mode=meditation][data-view=study] #position {width:min(96vw,calc(100dvh - 263px))}
+body[data-mode=expanded] #position {width:min(98vw,calc(100dvh - 136px))}
+@media (min-width:851px) and (min-aspect-ratio:10/11) {
+ main {grid-template-rows:auto auto;align-content:center}
+ body[data-view=study] h1 {font-size:clamp(3.35rem,6.32vw,8rem)}
+ body[data-view=study][data-chakra=svadhisthana] h1 {font-size:clamp(3rem,5.56vw,7.2rem)}
+}
+@media(max-width:1170px){
+ .actions {gap:10px}
+ #export {padding-inline:11px}
+ #export span {display:none}
+ .styles button {padding-inline:15px}
+}
+@media(max-width:850px),(max-aspect-ratio:10/11){
+ .language select {width:36px;padding:0;color:transparent}
+ .language svg {left:7px}
+ .language svg:last-child {display:none}
+ .language option {color:white}
+ .language {width:34px}
+ .actions {gap:4px}
+ .guide {min-width:38px}
+ .styles {width:max-content;max-width:96vw}
+ .styles button {font-size:.88rem;padding-inline:17px}
+ #panel {margin-top:6px}
+ .study-tools,#pages,#reading {justify-content:center}
+ .study-tools,#pages {margin-top:7px;gap:7px}
+ .study-tools button {min-height:38px;padding:4px 14px}
+ body[data-view=study] h1 {font-size:clamp(2.2rem,9.9vw,4.6rem);margin-block:3px 4px}
+ body[data-view=study] .intro {padding-top:0}
+ body[data-view=study] #controls {margin:9px auto 10px}
+ body[data-view=study]:not([data-mode]) {--mobile-art:min(99vw,clamp(316px,100svh - 480px,62svh))}
+ body[data-view=study] #invitation {display:none}
+ body[data-view=study] .viewer-tools {margin:0 0 5px}
+ #reading {min-height:45px;gap:12px}
+ .detail {padding-inline-start:12px;font-size:.92rem}
+ .ordinal {font-size:.8rem}
+ .primary {height:auto;min-height:52px;line-height:1.25;padding-block:9px}
+ #pages button {font-size:.78rem;padding-inline:9px}
+ .scroll {padding-inline:16px}
+ .dialog-title {padding:12px 14px 12px 18px}
+ .viewer-tools button {min-width:39px}
+ #material {padding-inline:7px}
+ #controls button span:last-child {display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #controls button {max-width:calc(100% / 7)}
+ .session-actions {gap:10px;flex-wrap:wrap;justify-content:center}
+ #reset,#end {max-width:34vw}
+}
+@media(max-width:390px){
+ .wordmark {font-size:1.02rem;gap:6px}
+ .lotus {width:29px}
+ .viewer-tools button {min-width:35px}
+ #material {padding-inline:4px;font-size:.8rem}
+}
+@media(max-height:480px) and (orientation:landscape){
+ body[data-mode=meditation] main {flex-direction:row}
+ body[data-mode=meditation] #stage {padding:0;margin-inline-start:10vw}
+ body[data-mode=meditation] #position,body[data-mode=meditation][data-view=study] #position {width:min(85dvh,48vw)}
+ #session {width:42%;padding-inline:8px;text-align:center}
+ .timeline {width:75%}
+}
