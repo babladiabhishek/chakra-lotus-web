@@ -288,7 +288,8 @@ async function displayPrint() {
 }
 
 let lang=Object.hasOwn(languageNames,preferences.language)?preferences.language:'en';
-let labels=copy[lang], selected=-1, page=0, bare=false, dragged=false;
+const openVowels = active.index === 4 && settings.get('view') === 'vowels';
+let labels=copy[lang], selected=openVowels?0:-1, page=0, bare=openVowels, dragged=false;
 const minutesControl = $('minutes');
 if (Array.from(minutesControl.options).some(option => option.value === preferences.minutes)) {
   minutesControl.value = preferences.minutes;
